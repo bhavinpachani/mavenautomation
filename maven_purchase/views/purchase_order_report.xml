@@ -13,7 +13,7 @@
                      t-options='{"widget": "contact", "fields": ["address", "name", "phone", "vat"], "no_marker": True, "phone_icons": True}'/>
             </t>
         </xpath>
-        
+
         <!-- Calculate product sums and select first lines to display -->
         <xpath expr="//tbody" position="before">
             <t t-set="seq_number" t-value="0"/>
@@ -90,9 +90,9 @@
         <!-- Remove Tax Data -->
         <xpath expr="//td[span[@t-field='line.price_subtotal']]/preceding-sibling::td[1]" position="replace"/>
 
-        <!-- Conditional Visibility: Hide Unit Price Header and Data if o.show_discount == True -->
-        <xpath expr="//th[@name='th_price_unit']" position="attributes">
-            <attribute name="t-if">o.show_discount</attribute>
+        <!-- Rename Unit Price to LP; show only when o.show_discount -->
+        <xpath expr="//th[@name='th_price_unit']" position="replace">
+            <th name="th_price_unit" class="text-end" t-if="o.show_discount"><strong>LP</strong></th>
         </xpath>
         <xpath expr="//td[span[@t-field='line.price_unit']]" position="attributes">
             <attribute name="t-if">o.show_discount</attribute>
