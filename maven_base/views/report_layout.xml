@@ -15,7 +15,7 @@
                     <div class="me-3">
                         <img t-if="company.logo" class="o_company_logo"
                              t-att-src="image_data_uri(company.logo)" alt="Logo"/>
-                        <div t-if="company.report_header"
+                        <div t-if="not is_html_empty(company.report_header)"
                              t-field="company.report_header"
                              class="o_company_tagline fw-bold mt-1"/>
                     </div>
@@ -32,6 +32,11 @@
                     </div>
                 </div>
             </div>
+        </xpath>
+
+        <!-- Remove o_snail_mail: it adds 42px padding-top on .address (blank gap under header) -->
+        <xpath expr="//div[contains(@t-attf-class, 'article')]" position="attributes">
+            <attribute name="t-attf-class">article o_report_layout_standard o_table_standard o_company_#{company.id}_layout {{'o_report_layout_background' if company.layout_background != 'Blank' else ''}}</attribute>
         </xpath>
 
         <xpath expr="//div[hasclass('o_footer_content','d-flex','border-top','pt-2')]"
