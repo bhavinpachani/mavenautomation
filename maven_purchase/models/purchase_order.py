@@ -122,7 +122,7 @@ class PurchaseOrder(models.Model):
                 validate_msgs.append("Contact Tag")
 
             # Industry
-            if validate_po_industry_id and not partner.contact_type_id:
+            if validate_po_industry_id and not partner.contact_type_ids:
                 validate_msgs.append("Contact Type")
 
             if validate_msgs:

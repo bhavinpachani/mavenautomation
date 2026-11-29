@@ -6,13 +6,21 @@ from odoo.exceptions import ValidationError
 import re
 
 
+
 class ResPartner(models.Model):
     _inherit = 'res.partner'
 
     contact_name = fields.Char(string="Contact Name")
     is_email_none = fields.Boolean(string="E.None")
     is_phone_none = fields.Boolean(string="M.None")
-    contact_type_id = fields.Many2one('contact.type', string="Contact Type")
+    # New M2M field name avoids clash with old Many2one contact_type_id in registry/UI
+    contact_type_ids = fields.Many2many(
+        'contact.type',
+        'res_partner_contact_type_rel',
+        'partner_id',
+        'type_id',
+        string="Contact Type",
+    )
 
     @api.constrains('name')
     def _check_name(self):

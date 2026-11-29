@@ -13,6 +13,7 @@
 
             <xpath expr="//field[@name='category_id']" position="after">
                 <field name="industry_id" options="{'no_create': True}"/>
+                <field name="contact_type_ids" widget="many2many_tags" options="{'no_create': True}"/>
             </xpath>
 
             <xpath expr="//field[@name='email']" position="after">
@@ -31,10 +32,6 @@
                 </div>
             </xpath>
 
-            <xpath expr="//field[@name='industry_id']" position="after">
-                <field name="contact_type_id" options="{'no_create': True}"/>
-            </xpath>
-
         </field>
     </record>
 
@@ -45,7 +42,7 @@
         <field name="arch" type="xml">
 
             <xpath expr="//field[@name='country_id']" position="after">
-                <field name="contact_type_id" />
+                <field name="contact_type_ids" widget="many2many_tags" optional="show"/>
             </xpath>
 
         </field>
