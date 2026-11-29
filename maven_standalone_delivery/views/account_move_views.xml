@@ -6,13 +6,57 @@
         <field name="model">account.move</field>
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_standalone_deliveries"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-truck"
+                        invisible="standalone_delivery_count == 0">
+                    <field name="standalone_delivery_count" widget="statinfo" string="Deliveries"/>
+                </button>
+            </xpath>
             <xpath expr="//field[@name='partner_shipping_id']" position="after">
                 <field name="sale_order_count" invisible="1"/>
+                <field name="has_manual_invoice_lines" invisible="1"/>
                 <field name="standalone_picking_ids"
                        widget="many2many_tags"
                        options="{'no_create': True, 'no_create_edit': True}"
                        invisible="move_type != 'out_invoice' or sale_order_count &gt; 0 or not partner_id"
-                       readonly="state == 'cancel'"/>
+                       readonly="state in ('posted', 'cancel') or has_manual_invoice_lines"
+                       force_save="1"/>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']" position="attributes">
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/control/create[@name='add_line_control']" position="attributes">
+                <attribute name="invisible">parent.standalone_picking_ids</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/control/create[@name='add_section_control']" position="attributes">
+                <attribute name="invisible">parent.standalone_picking_ids</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/control/create[@name='add_note_control']" position="attributes">
+                <attribute name="invisible">parent.standalone_picking_ids</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/control/button[@name='action_add_from_catalog']" position="attributes">
+                <attribute name="invisible">parent.standalone_picking_ids</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='product_id']" position="attributes">
+                <attribute name="readonly">parent.standalone_picking_ids or parent_state != 'draft'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='name']" position="attributes">
+                <attribute name="readonly">parent.standalone_picking_ids or parent_state != 'draft'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='account_id']" position="attributes">
+                <attribute name="readonly">parent.standalone_picking_ids or parent_state != 'draft'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='quantity']" position="attributes">
+                <attribute name="readonly">parent.standalone_picking_ids or parent_state != 'draft'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='product_uom_id'][@groups='uom.group_uom']" position="attributes">
+                <attribute name="readonly">parent.standalone_picking_ids or parent_state != 'draft'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='discount']" position="attributes">
+                <attribute name="readonly">parent.standalone_picking_ids or parent_state != 'draft'</attribute>
             </xpath>
         </field>
     </record>

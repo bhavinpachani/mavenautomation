@@ -6,6 +6,15 @@
         <field name="model">stock.picking</field>
         <field name="inherit_id" ref="stock.view_picking_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_standalone_invoices"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-pencil-square-o"
+                        invisible="not is_standalone_delivery or standalone_invoice_count == 0">
+                    <field name="standalone_invoice_count" widget="statinfo" string="Invoice"/>
+                </button>
+            </xpath>
             <xpath expr="//field[@name='partner_id']" position="attributes">
                 <attribute name="required">is_standalone_delivery and state == 'draft'</attribute>
             </xpath>

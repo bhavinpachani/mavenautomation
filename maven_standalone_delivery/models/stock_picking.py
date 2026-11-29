@@ -34,7 +34,7 @@ class StockPicking(models.Model):
         copy=False,
         index=True,
         help="Empty unless this is a standalone delivery. "
-             "Pending until the delivery is selected on a customer invoice.",
+             "Pending until the related customer invoice is confirmed.",
     )
     standalone_invoice_ids = fields.Many2many(
         comodel_name='account.move',
@@ -44,6 +44,17 @@ class StockPicking(models.Model):
         string='Standalone Invoices',
         copy=False,
     )
+    standalone_invoice_count = fields.Integer(
+        string='Invoice Count',
+        compute='_compute_standalone_invoice_count',
+    )
+
+    @api.depends('standalone_invoice_ids')
+    def _compute_standalone_invoice_count(self):
+        for picking in self:
+            picking.standalone_invoice_count = len(
+                picking.standalone_invoice_ids.filtered(lambda inv: inv.state != 'cancel')
+            )
 
     @api.onchange('is_standalone_delivery', 'sale_id', 'picking_type_id')
     def _onchange_is_standalone_delivery(self):
@@ -82,7 +93,7 @@ class StockPicking(models.Model):
                 ))
 
     def _sync_inv_status_from_invoices(self):
-        """Pending or Invoiced only for standalone deliveries. Otherwise empty."""
+        """Pending until a linked invoice is posted; then Invoiced. Otherwise empty."""
         grouped = {
             'invoiced': self.env['stock.picking'],
             'pending': self.env['stock.picking'],
@@ -91,7 +102,7 @@ class StockPicking(models.Model):
         for picking in self:
             if not picking.is_standalone_delivery:
                 target = False
-            elif picking.standalone_invoice_ids.filtered(lambda inv: inv.state != 'cancel'):
+            elif picking.standalone_invoice_ids.filtered(lambda inv: inv.state == 'posted'):
                 target = 'invoiced'
             else:
                 target = 'pending'
@@ -102,6 +113,31 @@ class StockPicking(models.Model):
                 pickings.with_context(sync_standalone_inv_status=True).sudo().write({
                     'inv_status': status,
                 })
+
+    def action_view_standalone_invoices(self):
+        self.ensure_one()
+        invoices = self.standalone_invoice_ids.filtered(lambda inv: inv.state != 'cancel')
+        action = {
+            'name': _('Invoice'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'account.move',
+            'context': {
+                'create': False,
+                'default_move_type': 'out_invoice',
+            },
+        }
+        if len(invoices) == 1:
+            action.update({
+                'view_mode': 'form',
+                'res_id': invoices.id,
+                'views': [(self.env.ref('account.view_move_form').id, 'form')],
+            })
+        else:
+            action.update({
+                'view_mode': 'list,form',
+                'domain': [('id', 'in', invoices.ids)],
+            })
+        return action
 
     @api.model_create_multi
     def create(self, vals_list):
